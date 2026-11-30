@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronLeft, ChevronRight, X, Wrench, ArrowRight } from 'lucide-react';
 import type { SparePart } from '../data/spareParts';
+import { formatPrice } from '../data/spareParts';
 import { useSpareParts } from '../hooks/useSpareParts';
 import SidebarSearch from '../components/SidebarSearch';
 import type { SearchItem } from '../components/SidebarSearch';
@@ -259,6 +260,11 @@ function SparePartCard({ item, fallbackImage, onZoom }: { item: SparePart; fallb
         <p className="mb-0 text-muted flex-grow-1" style={{ fontSize: 12, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
           {item.cardDesc ?? item.desc}
         </p>
+        {formatPrice(item.price) && (
+          <p className="fw-black mb-0" style={{ fontSize: 15, color: '#5c9200', letterSpacing: '-.01em' }}>
+            {formatPrice(item.price)}
+          </p>
+        )}
         <Link to={`/yedek-parcalar/${item.key}`}
           className="btn btn-sm rounded-3 fw-black d-flex align-items-center justify-content-center gap-1 mt-1"
           style={{ background: '#5c9200', color: '#fff', border: 'none', fontSize: 11 }}>

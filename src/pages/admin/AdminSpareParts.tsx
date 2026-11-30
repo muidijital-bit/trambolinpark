@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { SparePartRow } from '../../lib/supabase';
+import { formatPrice } from '../../data/spareParts';
 import { optimizeImage } from '../../lib/imageUtils';
 import { AdminPageHeader } from './AdminLayout';
 import { Plus, Pencil, Trash2, X, Check, Search, Upload, Link, Wrench, ImagePlus } from 'lucide-react';
@@ -23,7 +24,7 @@ const emptyRow = (): Partial<SparePartRow> => ({
   category_key: 'trambolin-yedek', category_title: 'Trambolin Yedek Parçaları',
   category_short: '', category_cover: '', category_icon: '',
   sub_key: null, sub_title: null,
-  item_key: '', title: '', description: '', card_description: '', image: '', gallery: [],
+  item_key: '', title: '', description: '', card_description: '', image: '', gallery: [], price: null,
 });
 
 export default function AdminSpareParts() {
@@ -119,7 +120,15 @@ export default function AdminSpareParts() {
       while (rows.some(r => r.item_key === `${itemKey}-${i}`)) i++;
       itemKey = `${itemKey}-${i}`;
     }
-    const payload = { ...modal, item_key: itemKey, category_title: cat?.label ?? modal.category_title };
+    const priceNum = modal.price === null || modal.price === undefined || (modal.price as any) === ''
+      ? null
+      : Number(modal.price);
+    const payload = {
+      ...modal,
+      item_key: itemKey,
+      category_title: cat?.label ?? modal.category_title,
+      price: Number.isFinite(priceNum as number) ? priceNum : null,
+    };
     const { error } = modal.id
       ? await supabase.from('spare_parts').update(payload).eq('id', modal.id)
       : await supabase.from('spare_parts').insert([payload]);
@@ -188,6 +197,11 @@ export default function AdminSpareParts() {
                           <p style={{ margin: 0, fontWeight: 600, fontSize: 13, color: '#1a1a1a' }}>{row.title}</p>
                           <p style={{ margin: 0, color: '#bbb', fontSize: 11 }}>{row.item_key}{row.sub_key ? ` · ${row.sub_key}` : ''}</p>
                         </td>
+                        <td style={{ padding: '10px 14px', whiteSpace: 'nowrap', textAlign: 'right' }}>
+                          {formatPrice(row.price)
+                            ? <span style={{ fontSize: 12.5, fontWeight: 800, color: '#16a34a' }}>{formatPrice(row.price)}</span>
+                            : <span style={{ fontSize: 12, color: '#ccc' }}>—</span>}
+                        </td>
                         <td style={{ padding: '10px 14px', textAlign: 'right' }}>
                           <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                             <button onClick={() => setModal({ ...row })} style={btn('#f5f5f5', '#555')}><Pencil size={13} /></button>
@@ -220,6 +234,19 @@ export default function AdminSpareParts() {
             </div>
             <div style={{ padding: '1.5rem' }}>
               <F label="Başlık" value={modal.title ?? ''} onChange={v => setModal({ ...modal, title: v })} />
+              <div className="mb-3">
+                <label style={lbl}>FİYAT (₺)</label>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="number" min="0" step="1" inputMode="decimal"
+                    value={modal.price ?? ''}
+                    onChange={e => setModal({ ...modal, price: e.target.value === '' ? null : Number(e.target.value) })}
+                    placeholder="örn. 1500"
+                    style={{ ...inp, width: '100%', paddingRight: 34 }} />
+                  <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#aaa', fontSize: 13, fontWeight: 700 }}>₺</span>
+                </div>
+                <p style={{ color: '#bbb', fontSize: 11, margin: '4px 0 0' }}>Boş bırakılırsa sitede fiyat gösterilmez. İstediğiniz zaman girebilirsiniz.</p>
+              </div>
               <div className="mb-3">
                 <label style={lbl}>KATEGORİ</label>
                 <select value={modal.category_key ?? ''} onChange={e => setModal({ ...modal, category_key: e.target.value })} style={{ ...inp, width: '100%' }}>

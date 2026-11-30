@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { findPartByKey } from '../data/spareParts';
 
 type SparePartResult = {
-  part: { key: string; title: string; desc: string; image?: string; gallery?: string[] };
+  part: { key: string; title: string; desc: string; image?: string; gallery?: string[]; price?: number | null };
   category: { key: string; title: string; short: string; cover: string; icon: string };
   subcategory: { key: string; title: string } | null;
   relatedItems: { key: string; title: string; image?: string }[];
@@ -23,7 +23,7 @@ export function useSparePartByKey(key: string | undefined) {
           .eq('category_key', data.category_key).neq('item_key', key).limit(8);
 
         setResult({
-          part: { key: data.item_key, title: data.title, desc: data.description, image: data.image, gallery: data.gallery ?? [] },
+          part: { key: data.item_key, title: data.title, desc: data.description, image: data.image, gallery: data.gallery ?? [], price: data.price ?? null },
           category: { key: data.category_key, title: data.category_title, short: data.category_short, cover: data.category_cover, icon: data.category_icon },
           subcategory: data.sub_key ? { key: data.sub_key, title: data.sub_title ?? data.sub_key } : null,
           relatedItems: (rel ?? []).map(r => ({ key: r.item_key, title: r.title, image: r.image })),
@@ -38,7 +38,7 @@ export function useSparePartByKey(key: string | undefined) {
             .slice(0, 8);
 
           setResult({
-            part: { key: part.key, title: part.title, desc: part.desc, image: part.image, gallery: part.gallery ?? [] },
+            part: { key: part.key, title: part.title, desc: part.desc, image: part.image, gallery: part.gallery ?? [], price: part.price ?? null },
             category: { key: category.key, title: category.title, short: category.short, cover: category.cover, icon: category.icon },
             subcategory: subcategory ? { key: subcategory.key, title: subcategory.title } : null,
             relatedItems,

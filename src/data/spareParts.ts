@@ -8,7 +8,18 @@ export type SparePart = {
   cardDesc?: string;
   image?: string;
   gallery?: string[];
+  price?: number | null;
 };
+
+/** Fiyatı Türk Lirası olarak biçimlendirir. Boş / 0 / geçersizse null döner (sitede gösterilmez). */
+export function formatPrice(price?: number | string | null): string | null {
+  if (price === null || price === undefined || price === '') return null;
+  const n = typeof price === 'number' ? price : Number(price);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  // Türkçe konvansiyon: simge sonda → "1.500 ₺"
+  const num = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
+  return `${num} ₺`;
+}
 
 export type PartSubCategory = {
   key: string;

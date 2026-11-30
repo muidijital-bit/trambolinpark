@@ -62,6 +62,7 @@ function mergeWithStatic(rows: any[]): PartCategory[] {
       cardDesc: r.card_description || r.description,
       image: r.image,
       gallery: r.gallery ?? [],
+      price: r.price ?? null,
     });
   }
 

@@ -33,6 +33,7 @@ export type SparePartRow = {
   card_description?: string;
   image: string;
   gallery: string[];
+  price?: number | null;
   created_at?: string;
   updated_at?: string;
 };

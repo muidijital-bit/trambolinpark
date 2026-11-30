@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { ChevronRight, ChevronLeft, ChevronRight as ChevronRightIcon, X, ArrowLeft, Wrench, Tag } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSparePartByKey } from '../hooks/useSparePartByKey';
+import { formatPrice } from '../data/spareParts';
 import { thumb } from '../lib/imageUtils';
 import { WaIcon, TRUST_BADGES, renderDescription, breadcrumbJsonLd, toMetaDescription } from '../components/ProductDetailShared';
 
@@ -59,6 +60,8 @@ export default function YedekParcaDetay() {
     ...(subcategory ? [{ name: subcategory.title, url: '/yedek-parcalar' }] : []),
     { name: part.title, url: `/yedek-parcalar/${part.key}` },
   ]);
+  const priceNum = part.price != null && Number.isFinite(Number(part.price)) && Number(part.price) > 0
+    ? Number(part.price) : null;
   const productLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -68,6 +71,15 @@ export default function YedekParcaDetay() {
     ...(images.length ? { image: images } : {}),
     brand: { '@type': 'Brand', name: 'Trambolinpark' },
     url: canonicalUrl,
+    ...(priceNum ? {
+      offers: {
+        '@type': 'Offer',
+        price: priceNum,
+        priceCurrency: 'TRY',
+        availability: 'https://schema.org/InStock',
+        url: canonicalUrl,
+      },
+    } : {}),
   };
 
   return (
@@ -157,6 +169,14 @@ export default function YedekParcaDetay() {
                 <h1 className="font-poppins fw-black" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)', lineHeight: 1.1, letterSpacing: '-.02em', color: '#1a1a1a', marginBottom: '1.25rem' }}>
                   {part.title}
                 </h1>
+
+                {formatPrice(part.price) && (
+                  <div className="mb-4">
+                    <span className="font-poppins fw-black" style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.1rem)', color: '#1a1a1a', letterSpacing: '-.01em' }}>
+                      {formatPrice(part.price)}
+                    </span>
+                  </div>
+                )}
 
                 <div className="d-flex flex-wrap gap-3 mb-4">
                   <a href={buildWa(part.title)} target="_blank" rel="noreferrer"
